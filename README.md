@@ -1,41 +1,31 @@
-# QuanLyDiem - Quản lý điểm sinh viên (WPF + MySQL)
+# QuanLyDiem - Quản lý điểm sinh viên (WPF + SQL Server)
 
-Cấu trúc: Core (nghiệp vụ + EF Core/MySQL), UI (WPF), Test (xUnit).
+Cấu trúc: Core (nghiệp vụ + EF Core/SQL Server), UI (WPF), Test (xUnit).
 
-## 1. Tạo database trên MySQL (chạy một lần)
+## 1. Cấu hình kết nối
 
-````sql
-CREATE DATABASE quanlydiem CHARACTER SET utf8mb4;
-````
+Mặc định ứng dụng kết nối tới SQL Server instance `.\MSSQLSERVER01`, dùng Windows Authentication và database `quanlydiem`. Có thể ghi đè bằng biến môi trường `QLD_SQLSERVER`:
 
-## 2. Cấu hình kết nối
+```powershell
+$env:QLD_SQLSERVER = "Server=.\MSSQLSERVER01;Database=quanlydiem;Trusted_Connection=True;TrustServerCertificate=True;"
+```
 
-Ứng dụng đọc chuỗi kết nối từ biến môi trường `QLD_MYSQL`. Nếu không đặt, mặc định dùng local MySQL với user `root` và mật khẩu rỗng. Đặt mật khẩu qua biến môi trường thay vì lưu trong source code:
+## 2. Database và migration
 
-````
-$env:QLD_MYSQL = "server=localhost;port=3306;database=quanlydiem;user=root;password=your-password;"
-````
-
-## 3. Database và migration
-
-Migration `InitialCreate` đã có trong `Core/Migrations`. Khi chạy UI, `App.xaml.cs` gọi `Database.Migrate()` để tạo hoặc cập nhật bảng.
+Khi chạy UI, `App.xaml.cs` gọi `Database.Migrate()` để tạo hoặc cập nhật database và bảng. Migration `InitialCreate` được sinh cho SQL Server trong `Core/Migrations`.
 
 Khi thay đổi model, tạo migration mới bằng Package Manager Console:
 
-````
+```powershell
 Add-Migration TenMigration -Project Core -StartupProject UI
-````
+```
 
-## 4. Các thành phần Core
+## 3. Các thành phần Core
 
 - `SinhVienRepo`, `MonHocRepo`, `DiemRepo` cung cấp các thao tác dữ liệu tương ứng.
 - `DiemCalculator` và `GpaCalculator` xử lý tính điểm tổng kết, điểm chữ và GPA.
 - `CsvImporter.ImportSinhVienCsv` đọc danh sách sinh viên từ CSV với các cột mã SV, họ tên, lớp và ngày sinh tùy chọn.
 
-## 5. Chạy
+## 4. Chạy
 
-Đặt **UI** làm Startup Project, nhấn F5.
-
-## Ghi chú
-- Yêu cầu MySQL 8.0.16 trở lên (hỗ trợ ràng buộc CHECK).
-- Nếu đổi phiên bản MySQL, sửa `new Version(8, 0, 36)` trong `Core/Data/AppDbContextFactory.cs`.
+Đảm bảo SQL Server instance đang chạy, đặt **UI** làm Startup Project, nhấn F5.
