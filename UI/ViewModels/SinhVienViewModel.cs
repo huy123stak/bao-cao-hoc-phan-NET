@@ -17,6 +17,8 @@ public sealed record DiemChiTietItem(
     decimal DiemTongKet,
     string DiemChu);
 
+public sealed record SinhVienDanhSachItem(SinhVien SinhVien, decimal Gpa);
+
 public partial class SinhVienViewModel : ObservableObject
 {
     private readonly ISinhVienRepo _svRepo;
@@ -26,16 +28,21 @@ public partial class SinhVienViewModel : ObservableObject
 
     [ObservableProperty] private string _tuKhoaTimKiem = string.Empty;
     [ObservableProperty] private string _lopDangChon = "Tất cả";
-    [ObservableProperty] private SinhVien? _sinhVienDangChon;
+    [ObservableProperty] private string _gpaTu = string.Empty;
+    [ObservableProperty] private string _gpaDen = string.Empty;
+    [ObservableProperty] private string _loiLocGpa = string.Empty;
+    [ObservableProperty] private SinhVienDanhSachItem? _sinhVienDanhSachDangChon;
     [ObservableProperty] private string _hocKyLoc = "Tất cả";
     [ObservableProperty] private string _monLoc = "Tất cả";
     [ObservableProperty] private TrangThaiMon _trangThaiLoc = TrangThaiMon.TatCa;
     [ObservableProperty] private string _tomTatHocTap = "Chọn một sinh viên để xem bảng điểm và GPA.";
 
+    public SinhVien? SinhVienDangChon => SinhVienDanhSachDangChon?.SinhVien;
+
     public ObservableCollection<string> DanhSachLop { get; } = ["Tất cả"];
     public ObservableCollection<string> DanhSachHocKyLoc { get; } = ["Tất cả"];
     public ObservableCollection<string> DanhSachMonLoc { get; } = ["Tất cả"];
-    public ObservableCollection<SinhVien> DanhSachSinhVien { get; } = [];
+    public ObservableCollection<SinhVienDanhSachItem> DanhSachSinhVien { get; } = [];
     public ObservableCollection<DiemChiTietItem> BangDiemChiTiet { get; } = [];
 
     public IReadOnlyList<TrangThaiMon> DanhSachTrangThai { get; } =
@@ -45,7 +52,9 @@ public partial class SinhVienViewModel : ObservableObject
 
     partial void OnTuKhoaTimKiemChanged(string value) => ApDungLocSinhVien();
     partial void OnLopDangChonChanged(string value) => ApDungLocSinhVien();
-    partial void OnSinhVienDangChonChanged(SinhVien? value) => CapNhatBangDiemChiTiet();
+    partial void OnGpaTuChanged(string value) => ApDungLocSinhVien();
+    partial void OnGpaDenChanged(string value) => ApDungLocSinhVien();
+    partial void OnSinhVienDanhSachDangChonChanged(SinhVienDanhSachItem? value) => CapNhatBangDiemChiTiet();
     partial void OnHocKyLocChanged(string value) => CapNhatBangDiemChiTiet();
     partial void OnMonLocChanged(string value) => CapNhatBangDiemChiTiet();
     partial void OnTrangThaiLocChanged(TrangThaiMon value) => CapNhatBangDiemChiTiet();
@@ -62,10 +71,10 @@ public partial class SinhVienViewModel : ObservableObject
         ApDungLocSinhVien();
 
         if (!string.IsNullOrEmpty(selectedMaSv))
-            SinhVienDangChon = DanhSachSinhVien.FirstOrDefault(x => x.MaSV == selectedMaSv);
+            SinhVienDanhSachDangChon = DanhSachSinhVien.FirstOrDefault(x => x.SinhVien.MaSV == selectedMaSv);
 
-        if (SinhVienDangChon is null && DanhSachSinhVien.Count > 0)
-            SinhVienDangChon = DanhSachSinhVien[0];
+        if (SinhVienDanhSachDangChon is null && DanhSachSinhVien.Count > 0)
+            SinhVienDanhSachDangChon = DanhSachSinhVien[0];
         else
             CapNhatBangDiemChiTiet();
     }
@@ -74,7 +83,7 @@ public partial class SinhVienViewModel : ObservableObject
     {
         await _svRepo.AddAsync(new SinhVien
         {
-            MaSV = "SV" + DateTime.Now.ToString("HHmmss"),
+            MaSV = "SV" + Guid.NewGuid().ToString("N")[..18].ToUpperInvariant(),
             HoTen = "Sinh viên mẫu",
             Lop = "CNTT01",
             NgaySinh = new DateTime(2005, 1, 1)
@@ -125,10 +134,57 @@ public partial class SinhVienViewModel : ObservableObject
 
     private void ApDungLocSinhVien()
     {
-        var filtered = TraCuuService.LocSinhVien(_allSinhViens, TuKhoaTimKiem, LopDangChon);
+        var selectedMaSV = SinhVienDangChon?.MaSV;
+        if (!TryParseGpaFilter(GpaTu, out var gpaTu) || !TryParseGpaFilter(GpaDen, out var gpaDen) ||
+            gpaTu is < 0m or > 4m || gpaDen is < 0m or > 4m ||
+            (gpaTu.HasValue && gpaDen.HasValue && gpaTu.Value > gpaDen.Value))
+        {
+            LoiLocGpa = "GPA lọc phải trong khoảng 0–4 và mức từ không lớn hơn mức đến.";
+            DanhSachSinhVien.Clear();
+            SinhVienDanhSachDangChon = null;
+            CapNhatBangDiemChiTiet();
+            return;
+        }
+
+        LoiLocGpa = string.Empty;
+        var monMap = _allMonHocs.ToDictionary(x => x.MaMon, StringComparer.OrdinalIgnoreCase);
+        var filtered = TraCuuService.LocSinhVien(_allSinhViens, TuKhoaTimKiem, LopDangChon)
+            .Select(sv => new SinhVienDanhSachItem(
+                sv,
+                HocLucService.TinhKetQuaSinhVien(sv, _allDiems
+                    .Where(d => string.Equals(d.MaSV, sv.MaSV, StringComparison.OrdinalIgnoreCase))
+                    .Where(d => monMap.ContainsKey(d.MaMon))
+                    .Select(d => (d, monMap[d.MaMon]))).Gpa))
+            .Where(item => !gpaTu.HasValue || item.Gpa >= gpaTu.Value)
+            .Where(item => !gpaDen.HasValue || item.Gpa <= gpaDen.Value)
+            .ToList();
+
         DanhSachSinhVien.Clear();
-        foreach (var sv in filtered)
-            DanhSachSinhVien.Add(sv);
+        foreach (var item in filtered)
+            DanhSachSinhVien.Add(item);
+
+        SinhVienDanhSachDangChon = filtered.FirstOrDefault(x => x.SinhVien.MaSV == selectedMaSV)
+            ?? filtered.FirstOrDefault();
+    }
+
+    private static bool TryParseGpaFilter(string text, out decimal? value)
+    {
+        var normalized = text.Trim().Replace(',', '.');
+        if (normalized.Length == 0)
+        {
+            value = null;
+            return true;
+        }
+
+        if (decimal.TryParse(normalized, System.Globalization.NumberStyles.Number,
+                System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+        {
+            value = parsed;
+            return true;
+        }
+
+        value = null;
+        return false;
     }
 
     private void CapNhatBangDiemChiTiet()

@@ -3,7 +3,7 @@ namespace Core.Data;
 public static class DbConfig
 {
     public static string Provider =>
-        (Environment.GetEnvironmentVariable("QLD_PROVIDER") ?? "mysql").Trim().ToLowerInvariant();
+        (Environment.GetEnvironmentVariable("QLD_PROVIDER") ?? "sqlserver").Trim().ToLowerInvariant();
 
     public static string ConnectionString
     {

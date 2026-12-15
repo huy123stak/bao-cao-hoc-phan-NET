@@ -25,12 +25,34 @@ public class SinhVienRepo : ISinhVienRepo
 
     public async Task AddAsync(SinhVien sv, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(sv);
+        sv.MaSV = sv.MaSV.Trim();
+        sv.HoTen = sv.HoTen.Trim();
+        sv.Lop = sv.Lop.Trim();
+
         await using var db = AppDbContextFactory.Create(_connectionString);
         if (await db.SinhViens.AnyAsync(x => x.MaSV == sv.MaSV, ct))
-            throw new InvalidOperationException($"Mã SV đã tồn tại: {sv.MaSV}");
+            throw new InvalidOperationException($"Mã SV '{sv.MaSV}' đã tồn tại. Vui lòng nhập mã khác.");
 
         db.SinhViens.Add(sv);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (IsDuplicateKey(ex))
+        {
+            throw new InvalidOperationException($"Mã SV '{sv.MaSV}' vừa được thêm ở nơi khác. Vui lòng dùng mã khác.", ex);
+        }
+    }
+
+    private static bool IsDuplicateKey(DbUpdateException exception)
+    {
+        var error = exception.InnerException;
+        if (error is Microsoft.Data.SqlClient.SqlException sqlException)
+            return sqlException.Number is 2601 or 2627;
+        if (error is MySqlConnector.MySqlException mySqlException)
+            return mySqlException.Number == 1062;
+        return false;
     }
 
     public async Task AddRangeAsync(IEnumerable<SinhVien> sinhViens, CancellationToken ct = default)

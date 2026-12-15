@@ -18,12 +18,61 @@ public partial class MainWindow : Window
 
     private async void BtnTaiLai_Click(object sender, RoutedEventArgs e) => await TaiLaiAsync();
 
-    private async void BtnThemMau_Click(object sender, RoutedEventArgs e)
+    private async void BtnThemSinhVien_Click(object sender, RoutedEventArgs e)
     {
+        var dialog = new AddSinhVienWindow { Owner = this };
+        if (dialog.ShowDialog() != true || dialog.SinhVienMoi is null) return;
+
         try
         {
-            await _viewModel.SinhVienTab.ThemSinhVienMauAsync();
-            await TaiLaiAsync();
+            await _viewModel.ThemSinhVienAsync(dialog.SinhVienMoi);
+            MessageBox.Show("Đã thêm sinh viên thành công.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private async void BtnSuaSinhVien_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = _viewModel.SinhVienTab.SinhVienDangChon;
+        if (selected is null)
+        {
+            ShowError("Vui lòng chọn sinh viên cần sửa.");
+            return;
+        }
+
+        var dialog = new AddSinhVienWindow(selected) { Owner = this };
+        if (dialog.ShowDialog() != true || dialog.SinhVienMoi is null) return;
+
+        try
+        {
+            await _viewModel.CapNhatSinhVienAsync(dialog.SinhVienMoi);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private async void BtnXoaSinhVien_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = _viewModel.SinhVienTab.SinhVienDangChon;
+        if (selected is null)
+        {
+            ShowError("Vui lòng chọn sinh viên cần xóa.");
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Xóa sinh viên {selected.MaSV} - {selected.HoTen}? Các điểm của sinh viên cũng sẽ bị xóa.",
+            "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        try
+        {
+            await _viewModel.XoaSinhVienAsync(selected.MaSV);
         }
         catch (Exception ex)
         {
@@ -92,15 +141,84 @@ public partial class MainWindow : Window
 
     private async void BtnThemMonHoc_Click(object sender, RoutedEventArgs e)
     {
+        var dialog = new MonHocWindow { Owner = this };
+        if (dialog.ShowDialog() != true || dialog.MonHocMoi is null) return;
+
         try
         {
-            await _viewModel.ThemMonHocAsync();
-            MessageBox.Show("Đã thêm môn học mới.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            await _viewModel.ThemMonHocAsync(dialog.MonHocMoi);
         }
         catch (Exception ex)
         {
             ShowError(ex.Message);
         }
+    }
+
+    private async void BtnSuaMonHoc_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = _viewModel.MonHocDangChon;
+        if (selected is null)
+        {
+            ShowError("Vui lòng chọn môn học cần sửa.");
+            return;
+        }
+
+        var dialog = new MonHocWindow(selected) { Owner = this };
+        if (dialog.ShowDialog() != true || dialog.MonHocMoi is null) return;
+
+        try
+        {
+            await _viewModel.CapNhatMonHocAsync(dialog.MonHocMoi);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private async void BtnXoaMonHoc_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = _viewModel.MonHocDangChon;
+        if (selected is null)
+        {
+            ShowError("Vui lòng chọn môn học cần xóa.");
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Xóa môn {selected.MaMon} - {selected.TenMon}? Điểm của môn này cũng sẽ bị xóa.",
+            "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        try
+        {
+            await _viewModel.XoaMonHocAsync(selected.MaMon);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private async void BtnThemDuLieuMau_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var result = await _viewModel.ThemDuLieuMauAsync();
+            MessageBox.Show(
+                $"Đã tạo bộ dữ liệu mẫu:\n- {result.SinhVienAdded} sinh viên mới\n- {result.MonHocAdded} môn học mới\n- {result.DiemAdded} bộ điểm ở 2 học kỳ\n\nDữ liệu đã có được giữ nguyên; bạn có thể chạy lại để bổ sung phần còn thiếu.",
+                "Dữ liệu mẫu", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private void LstGoiYSinhVienNhapDiem_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (e.AddedItems.Count > 0 && e.AddedItems[0] is SinhVienGoiY sinhVien)
+            _viewModel.ChonSinhVienNhapDiem(sinhVien);
     }
 
     private async void BtnLuuDiem_Click(object sender, RoutedEventArgs e)

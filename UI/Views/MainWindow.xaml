@@ -1,11 +1,10 @@
 <Window x:Class="UI.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Quản lý điểm sinh viên" Height="680" Width="1080"
+        Title="Quản lý điểm sinh viên" Height="760" Width="1280" MinHeight="620" MinWidth="1000"
         Loaded="Window_Loaded">
     <TabControl Margin="8">
-        <!-- TAB 1: Sinh viên, Tra cứu, Nhập/Xuất CSV -->
-        <TabItem Header="Sinh viên &amp; Tra cứu">
+        <TabItem Header="Sinh viên">
             <Grid Margin="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -13,64 +12,66 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Thanh nút chức năng gốc + Import CSV -->
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                    <Button Content="Thêm sinh viên mẫu" Padding="10,4" Click="BtnThemMau_Click"/>
+                <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                    <Button Content="Thêm sinh viên" Padding="10,4" Click="BtnThemSinhVien_Click"/>
+                    <Button Content="Sửa sinh viên" Padding="10,4" Margin="8,0,0,0" Click="BtnSuaSinhVien_Click"/>
+                    <Button Content="Xóa sinh viên" Padding="10,4" Margin="8,0,0,0" Click="BtnXoaSinhVien_Click"/>
+                    <Button Content="Nhập CSV" Padding="10,4" Margin="8,0,0,0" Click="BtnNhapCsv_Click"/>
+                    <Button Content="Tạo dữ liệu mẫu" Padding="10,4" Margin="8,0,0,0" Click="BtnThemDuLieuMau_Click"/>
                     <Button Content="Tải lại" Padding="10,4" Margin="8,0,0,0" Click="BtnTaiLai_Click"/>
-                    <Button Content="Nhập CSV sinh viên" Padding="10,4" Margin="8,0,0,0" Click="BtnNhapCsv_Click"/>
+                </WrapPanel>
+
+                <StackPanel Grid.Row="1" Margin="0,0,0,8">
+                    <WrapPanel>
+                        <TextBlock Text="Mã SV / họ tên:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox Width="170" Padding="4,2" Text="{Binding SinhVienTab.TuKhoaTimKiem, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="Lớp:" VerticalAlignment="Center" Margin="14,0,6,0"/>
+                        <ComboBox Width="130" ItemsSource="{Binding SinhVienTab.DanhSachLop}" SelectedItem="{Binding SinhVienTab.LopDangChon}"/>
+                        <TextBlock Text="GPA từ:" VerticalAlignment="Center" Margin="14,0,6,0"/>
+                        <TextBox Width="60" Padding="4,2" Text="{Binding SinhVienTab.GpaTu, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="đến:" VerticalAlignment="Center" Margin="8,0,6,0"/>
+                        <TextBox Width="60" Padding="4,2" Text="{Binding SinhVienTab.GpaDen, UpdateSourceTrigger=PropertyChanged}"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding SinhVienTab.LoiLocGpa}" Foreground="Firebrick" Margin="0,4,0,0"/>
                 </StackPanel>
 
-                <!-- Thanh tìm kiếm & lọc lớp -->
-                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="Tìm kiếm (Mã SV / Họ tên):" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBox Width="220" Padding="4,2" Text="{Binding SinhVienTab.TuKhoaTimKiem, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Lớp:" VerticalAlignment="Center" Margin="16,0,6,0"/>
-                    <ComboBox Width="140" ItemsSource="{Binding SinhVienTab.DanhSachLop}" SelectedItem="{Binding SinhVienTab.LopDangChon}"/>
-                </StackPanel>
-
-                <!-- Danh sách sinh viên + Bảng điểm chi tiết -->
                 <Grid Grid.Row="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.1*"/>
                         <ColumnDefinition Width="8"/>
                         <ColumnDefinition Width="1.3*"/>
                     </Grid.ColumnDefinitions>
-
-                    <DataGrid x:Name="dgSinhVien" Grid.Column="0"
-                              ItemsSource="{Binding SinhVienTab.DanhSachSinhVien}"
-                              SelectedItem="{Binding SinhVienTab.SinhVienDangChon}"
+                    <DataGrid Grid.Column="0" ItemsSource="{Binding SinhVienTab.DanhSachSinhVien}"
+                              SelectedItem="{Binding SinhVienTab.SinhVienDanhSachDangChon}"
                               AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Mã SV" Binding="{Binding MaSV}" Width="95"/>
-                            <DataGridTextColumn Header="Họ tên" Binding="{Binding HoTen}" Width="*"/>
-                            <DataGridTextColumn Header="Lớp" Binding="{Binding Lop}" Width="90"/>
-                            <DataGridTextColumn Header="Ngày sinh" Binding="{Binding NgaySinh, StringFormat=dd/MM/yyyy}" Width="95"/>
+                            <DataGridTextColumn Header="Mã SV" Binding="{Binding SinhVien.MaSV}" Width="100"/>
+                            <DataGridTextColumn Header="Họ tên" Binding="{Binding SinhVien.HoTen}" Width="*"/>
+                            <DataGridTextColumn Header="Lớp" Binding="{Binding SinhVien.Lop}" Width="90"/>
+                            <DataGridTextColumn Header="Ngày sinh" Binding="{Binding SinhVien.NgaySinh, StringFormat=dd/MM/yyyy}" Width="100"/>
+                            <DataGridTextColumn Header="GPA" Binding="{Binding Gpa, StringFormat=0.00}" Width="65"/>
                         </DataGrid.Columns>
                     </DataGrid>
-
                     <Grid Grid.Column="2">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-
                         <Border Grid.Row="0" Background="#F4F6F8" Padding="8" CornerRadius="4" Margin="0,0,0,8">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="Xuất bảng điểm CSV" Padding="10,4" Click="BtnXuatBangDiemCsv_Click"/>
                                 <TextBlock Text="{Binding SinhVienTab.TomTatHocTap}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             </DockPanel>
                         </Border>
-
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
                             <TextBlock Text="Học kỳ:" VerticalAlignment="Center" Margin="0,0,4,0"/>
                             <ComboBox Width="80" ItemsSource="{Binding SinhVienTab.DanhSachHocKyLoc}" SelectedItem="{Binding SinhVienTab.HocKyLoc}"/>
                             <TextBlock Text="Môn:" VerticalAlignment="Center" Margin="12,0,4,0"/>
                             <ComboBox Width="110" ItemsSource="{Binding SinhVienTab.DanhSachMonLoc}" SelectedItem="{Binding SinhVienTab.MonLoc}"/>
                             <TextBlock Text="Trạng thái:" VerticalAlignment="Center" Margin="12,0,4,0"/>
                             <ComboBox Width="100" ItemsSource="{Binding SinhVienTab.DanhSachTrangThai}" SelectedItem="{Binding SinhVienTab.TrangThaiLoc}"/>
-                        </StackPanel>
-
+                        </WrapPanel>
                         <DataGrid Grid.Row="2" ItemsSource="{Binding SinhVienTab.BangDiemChiTiet}" AutoGenerateColumns="False" IsReadOnly="True">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Mã môn" Binding="{Binding MaMon}" Width="80"/>
@@ -88,37 +89,62 @@
             </Grid>
         </TabItem>
 
-        <!-- TAB 2: Nhập/Sửa điểm & Nhật ký chỉnh sửa -->
+        <TabItem Header="Môn học">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                    <Button Content="Thêm môn học" Padding="10,4" Click="BtnThemMonHoc_Click"/>
+                    <Button Content="Sửa môn học" Padding="10,4" Margin="8,0,0,0" Click="BtnSuaMonHoc_Click"/>
+                    <Button Content="Xóa môn học" Padding="10,4" Margin="8,0,0,0" Click="BtnXoaMonHoc_Click"/>
+                </WrapPanel>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding DanhSachMonHoc}" SelectedItem="{Binding MonHocDangChon}"
+                          AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Mã môn" Binding="{Binding MaMon}" Width="160"/>
+                        <DataGridTextColumn Header="Tên môn" Binding="{Binding TenMon}" Width="*"/>
+                        <DataGridTextColumn Header="Số tín chỉ" Binding="{Binding SoTinChi}" Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </TabItem>
+
+        <!-- TAB: Nhập/Sửa điểm & Nhật ký chỉnh sửa -->
         <TabItem Header="Điểm &amp; Nhật ký sửa điểm">
             <Grid Margin="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Thêm nhanh môn học -->
-                <GroupBox Grid.Row="0" Header="Thêm nhanh môn học" Padding="8" Margin="0,0,0,8">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Mã môn:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBox Width="100" Text="{Binding MaMonMoi, UpdateSourceTrigger=PropertyChanged}"/>
-                        <TextBlock Text="Tên môn:" VerticalAlignment="Center" Margin="12,0,6,0"/>
-                        <TextBox Width="220" Text="{Binding TenMonMoi, UpdateSourceTrigger=PropertyChanged}"/>
-                        <TextBlock Text="Số tín chỉ:" VerticalAlignment="Center" Margin="12,0,6,0"/>
-                        <TextBox Width="60" Text="{Binding SoTinChiMoi, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Content="Thêm môn học" Padding="10,4" Margin="12,0,0,0" Click="BtnThemMonHoc_Click"/>
-                    </StackPanel>
-                </GroupBox>
-
                 <!-- Nhập / Sửa điểm kèm lý do -->
-                <GroupBox Grid.Row="1" Header="Nhập / Cập nhật điểm (tự động ghi nhật ký khi sửa điểm cũ)" Padding="8" Margin="0,0,0,8">
+                <GroupBox Grid.Row="0" Header="Nhập / Cập nhật điểm (tự động ghi nhật ký khi sửa điểm cũ)" Padding="8" Margin="0,0,0,8">
                     <WrapPanel Orientation="Horizontal">
                         <TextBlock Text="Sinh viên:" VerticalAlignment="Center" Margin="0,4,6,4"/>
-                        <ComboBox Width="200" Margin="0,4,12,4"
-                                  ItemsSource="{Binding DanhSachSinhVienNguon}"
-                                  SelectedItem="{Binding SinhVienNhapDiem}"
-                                  DisplayMemberPath="MaSV"/>
+                        <Grid Width="230" Margin="0,4,12,4">
+                            <TextBox x:Name="txtSinhVienNhapDiem" Padding="4,2"
+                                     Text="{Binding TuKhoaSinhVienNhapDiem, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Popup PlacementTarget="{Binding ElementName=txtSinhVienNhapDiem}" Placement="Bottom"
+                                   DataContext="{Binding DataContext, ElementName=txtSinhVienNhapDiem}"
+                                   IsOpen="{Binding HienThiGoiYSinhVienNhapDiem, Mode=OneWay}" StaysOpen="False" AllowsTransparency="True">
+                                <Border Background="White" BorderBrush="#808080" BorderThickness="1" Width="230" MaxHeight="220">
+                                    <ListBox ItemsSource="{Binding GoiYSinhVienNhapDiem}" SelectionChanged="LstGoiYSinhVienNhapDiem_SelectionChanged">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="4,2">
+                                                    <TextBlock Text="{Binding MaSV}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding HoTen}"/>
+                                                    <TextBlock Text="{Binding Lop, StringFormat=Lớp: {0}}" Foreground="Gray" FontSize="11"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Border>
+                            </Popup>
+                        </Grid>
                         <TextBlock Text="Môn học:" VerticalAlignment="Center" Margin="0,4,6,4"/>
                         <ComboBox Width="200" Margin="0,4,12,4"
                                   ItemsSource="{Binding DanhSachMonHocNguon}"
@@ -136,12 +162,12 @@
                     </WrapPanel>
                 </GroupBox>
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
                     <TextBlock Text="Lọc nhật ký (Mã SV / Mã môn / Lý do):" VerticalAlignment="Center" Margin="0,0,6,0"/>
                     <TextBox Width="260" Text="{Binding TuKhoaLichSu, UpdateSourceTrigger=PropertyChanged}"/>
                 </StackPanel>
 
-                <DataGrid Grid.Row="3" ItemsSource="{Binding DanhSachLichSu}" AutoGenerateColumns="False" IsReadOnly="True">
+                <DataGrid Grid.Row="2" ItemsSource="{Binding DanhSachLichSu}" AutoGenerateColumns="False" IsReadOnly="True">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Thời gian" Binding="{Binding ThoiGianSua, StringFormat=dd/MM/yyyy HH:mm:ss}" Width="145"/>
                         <DataGridTextColumn Header="Mã SV" Binding="{Binding MaSV}" Width="90"/>
@@ -157,8 +183,7 @@
             </Grid>
         </TabItem>
 
-        <!-- TAB 3: Thống kê, Cảnh báo học vụ & Xuất báo cáo CSV -->
-        <TabItem Header="Thống kê &amp; Cảnh báo">
+        <TabItem Header="Thống kê &amp; Báo cáo">
             <Grid Margin="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
