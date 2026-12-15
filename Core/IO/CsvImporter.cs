@@ -8,6 +8,10 @@ public sealed record CsvImportResult(IReadOnlyList<SinhVien> SinhViens, IReadOnl
 
 public static class CsvImporter
 {
+    private sealed record CsvRecord(IReadOnlyList<string> Columns, int LineNumber, string? Error);
+
+    private static readonly string[] DateFormats = ["d/M/yyyy", "dd/MM/yyyy", "yyyy-MM-dd", "d-M-yyyy", "dd-MM-yyyy"];
+
     public static CsvImportResult ImportSinhVienCsv(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
@@ -18,29 +22,34 @@ public static class CsvImporter
 
         if (!File.Exists(filePath))
         {
-            errors.Add("Kh\u00F4ng t\u00ECm th\u1EA5y t\u1EC7p CSV.");
+            errors.Add("Không tìm thấy tệp CSV.");
             return new CsvImportResult(sinhViens, errors);
         }
 
-        var lines = File.ReadAllLines(filePath);
-        if (lines.Length == 0)
+        var content = File.ReadAllText(filePath);
+        if (string.IsNullOrWhiteSpace(content))
         {
-            errors.Add("T\u1EC7p CSV kh\u00F4ng c\u00F3 d\u1EEF li\u1EC7u.");
+            errors.Add("Tệp CSV không có dữ liệu.");
             return new CsvImportResult(sinhViens, errors);
         }
 
-        var separator = lines[0].Contains(';') ? ';' : ',';
-        var startLine = IsHeader(lines[0]) ? 1 : 0;
+        var separator = DetectSeparator(content);
+        var records = ParseRecords(content, separator);
+        var startRecord = records.Count > 0 && records[0].Error is null && IsHeader(records[0].Columns) ? 1 : 0;
 
-        for (var i = startLine; i < lines.Length; i++)
+        for (var i = startRecord; i < records.Count; i++)
         {
-            var line = lines[i];
-            if (string.IsNullOrWhiteSpace(line)) continue;
-
-            var columns = line.Split(separator);
-            if (columns.Length < 3)
+            var record = records[i];
+            if (record.Error is not null)
             {
-                errors.Add($"D\u00F2ng {i + 1}: thi\u1EBFu c\u1ED9t d\u1EEF li\u1EC7u.");
+                errors.Add($"Dòng {record.LineNumber}: {record.Error}");
+                continue;
+            }
+
+            var columns = record.Columns;
+            if (columns.Count < 3)
+            {
+                errors.Add($"Dòng {record.LineNumber}: thiếu cột dữ liệu.");
                 continue;
             }
 
@@ -50,22 +59,23 @@ public static class CsvImporter
 
             if (maSV.Length == 0 || hoTen.Length == 0)
             {
-                errors.Add($"D\u00F2ng {i + 1}: m\u00E3 SV v\u00E0 h\u1ECD t\u00EAn kh\u00F4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng.");
+                errors.Add($"Dòng {record.LineNumber}: mã SV và họ tên không được để trống.");
                 continue;
             }
 
             if (!maDaNhap.Add(maSV))
             {
-                errors.Add($"D\u00F2ng {i + 1}: m\u00E3 SV {maSV} b\u1ECB tr\u00F9ng trong t\u1EC7p.");
+                errors.Add($"Dòng {record.LineNumber}: mã SV {maSV} bị trùng trong tệp.");
                 continue;
             }
 
             DateTime? ngaySinh = null;
-            if (columns.Length >= 4 && !string.IsNullOrWhiteSpace(columns[3]))
+            if (columns.Count >= 4 && !string.IsNullOrWhiteSpace(columns[3]))
             {
-                if (!DateTime.TryParse(columns[3].Trim(), out var parsed))
+                if (!DateTime.TryParseExact(columns[3].Trim(), DateFormats, CultureInfo.InvariantCulture,
+                        DateTimeStyles.None, out var parsed))
                 {
-                    errors.Add($"D\u00F2ng {i + 1}: ng\u00E0y sinh kh\u00F4ng h\u1EE3p l\u1EC7.");
+                    errors.Add($"Dòng {record.LineNumber}: ngày sinh không hợp lệ; dùng dd/MM/yyyy hoặc yyyy-MM-dd.");
                     continue;
                 }
                 ngaySinh = parsed;
@@ -83,8 +93,167 @@ public static class CsvImporter
         return new CsvImportResult(sinhViens, errors);
     }
 
-    private static bool IsHeader(string firstLine)
+    private static char DetectSeparator(string content)
     {
+        var commaCount = 0;
+        var semicolonCount = 0;
+        var inQuotes = false;
+
+        for (var i = 0; i < content.Length; i++)
+        {
+            var character = content[i];
+            if (character == '"')
+            {
+                if (inQuotes && i + 1 < content.Length && content[i + 1] == '"')
+                {
+                    i++;
+                    continue;
+                }
+                inQuotes = !inQuotes;
+                continue;
+            }
+
+            if (!inQuotes && (character == '\r' || character == '\n'))
+                break;
+            if (inQuotes)
+                continue;
+
+            if (character == ',') commaCount++;
+            if (character == ';') semicolonCount++;
+        }
+
+        return semicolonCount > commaCount ? ';' : ',';
+    }
+
+    private static List<CsvRecord> ParseRecords(string content, char separator)
+    {
+        var records = new List<CsvRecord>();
+        var columns = new List<string>();
+        var field = new StringBuilder();
+        var lineNumber = 1;
+        var recordStartLine = 1;
+        var inQuotes = false;
+        var afterClosingQuote = false;
+        var hasRecordContent = false;
+        string? recordError = null;
+
+        void CompleteRecord()
+        {
+            columns.Add(field.ToString());
+            if (hasRecordContent || columns.Any(x => x.Length > 0))
+                records.Add(new CsvRecord(columns.ToArray(), recordStartLine, recordError));
+            columns.Clear();
+            field.Clear();
+            recordError = null;
+            hasRecordContent = false;
+            afterClosingQuote = false;
+        }
+
+        for (var i = 0; i < content.Length; i++)
+        {
+            var character = content[i];
+            if (inQuotes)
+            {
+                if (character == '"')
+                {
+                    if (i + 1 < content.Length && content[i + 1] == '"')
+                    {
+                        field.Append('"');
+                        i++;
+                    }
+                    else
+                    {
+                        inQuotes = false;
+                        afterClosingQuote = true;
+                    }
+                }
+                else if (character == '\r' || character == '\n')
+                {
+                    field.Append('\n');
+                    if (character == '\r' && i + 1 < content.Length && content[i + 1] == '\n') i++;
+                    lineNumber++;
+                }
+                else
+                {
+                    field.Append(character);
+                }
+                continue;
+            }
+
+            if (afterClosingQuote)
+            {
+                if (character == separator)
+                {
+                    columns.Add(field.ToString());
+                    field.Clear();
+                    afterClosingQuote = false;
+                    hasRecordContent = true;
+                    continue;
+                }
+                if (character == '\r' || character == '\n')
+                {
+                    CompleteRecord();
+                    if (character == '\r' && i + 1 < content.Length && content[i + 1] == '\n') i++;
+                    lineNumber++;
+                    recordStartLine = lineNumber;
+                    continue;
+                }
+                if (char.IsWhiteSpace(character)) continue;
+
+                recordError ??= "có ký tự không hợp lệ sau dấu ngoặc kép đóng.";
+                afterClosingQuote = false;
+                field.Append(character);
+                continue;
+            }
+
+            if (character == '"')
+            {
+                if (field.Length == 0)
+                {
+                    inQuotes = true;
+                    hasRecordContent = true;
+                }
+                else
+                {
+                    recordError ??= "dấu ngoặc kép không hợp lệ trong trường dữ liệu.";
+                    field.Append(character);
+                }
+                continue;
+            }
+
+            if (character == separator)
+            {
+                columns.Add(field.ToString());
+                field.Clear();
+                hasRecordContent = true;
+                continue;
+            }
+
+            if (character == '\r' || character == '\n')
+            {
+                CompleteRecord();
+                if (character == '\r' && i + 1 < content.Length && content[i + 1] == '\n') i++;
+                lineNumber++;
+                recordStartLine = lineNumber;
+                continue;
+            }
+
+            field.Append(character);
+            hasRecordContent |= !char.IsWhiteSpace(character);
+        }
+
+        if (inQuotes)
+            recordError ??= "trường CSV có dấu ngoặc kép chưa đóng.";
+
+        if (hasRecordContent || columns.Count > 0 || field.Length > 0 || afterClosingQuote)
+            CompleteRecord();
+
+        return records;
+    }
+
+    private static bool IsHeader(IEnumerable<string> columns)
+    {
+        var firstLine = string.Join(" ", columns);
         var normalized = firstLine.Normalize(NormalizationForm.FormD);
         var builder = new StringBuilder(normalized.Length);
         foreach (var character in normalized)

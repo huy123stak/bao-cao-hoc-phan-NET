@@ -19,7 +19,8 @@ public partial class App : Application
         catch (Exception ex)
         {
             MessageBox.Show(
-                "Không kết nối được SQL Server hoặc chưa tạo migration.\n\n" + ex.Message,
+                "Không khởi tạo được cơ sở dữ liệu. Kiểm tra SQL Server đang chạy, tên instance và database. " +
+                "Nếu instance khác mặc định, đặt biến môi trường QLD_SQLSERVER thành chuỗi kết nối đúng.\n\n" + ex.Message,
                 "Lỗi cơ sở dữ liệu", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();
             return;

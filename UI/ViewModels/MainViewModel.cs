@@ -50,6 +50,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _chiHienCanhBao;
     [ObservableProperty] private string _nguongGpaCanhBao = "2.0";
     [ObservableProperty] private string _nguongTinChiNoCanhBao = "8";
+    [ObservableProperty] private string _loiNguongThongKe = string.Empty;
     [ObservableProperty] private string _tomTatThongKe = string.Empty;
 
     public ObservableCollection<string> DanhSachLopThongKe { get; } = ["Tất cả"];
@@ -466,9 +467,21 @@ public partial class MainViewModel : ObservableObject
 
     private void CapNhatThongKe()
     {
-        var nguongGpa = TryParseDecimal(NguongGpaCanhBao, out var g) && g is >= 0m and <= 4m ? g : 2.0m;
-        var nguongTinChi = int.TryParse(NguongTinChiNoCanhBao?.Trim(), out var tc) && tc >= 0 ? tc : 8;
+        if (!TryParseDecimal(NguongGpaCanhBao, out var nguongGpa) || nguongGpa is < 0m or > 4m)
+        {
+            LoiNguongThongKe = "Ngưỡng GPA phải là số từ 0 đến 4. Chưa cập nhật thống kê.";
+            XoaThongKeHienTai();
+            return;
+        }
 
+        if (!int.TryParse(NguongTinChiNoCanhBao?.Trim(), out var nguongTinChi) || nguongTinChi < 0)
+        {
+            LoiNguongThongKe = "Ngưỡng tín chỉ nợ phải là số nguyên không âm. Chưa cập nhật thống kê.";
+            XoaThongKeHienTai();
+            return;
+        }
+
+        LoiNguongThongKe = string.Empty;
         var monMap = _allMonHocs.ToDictionary(m => m.MaMon, StringComparer.OrdinalIgnoreCase);
         var dsSvLoc = TraCuuService.LocSinhVien(_allSinhViens, tuKhoa: null, LopThongKe);
 
@@ -499,6 +512,13 @@ public partial class MainViewModel : ObservableObject
 
         var soCanhBao = ketQuas.Count(x => x.CanhBaoHocVu);
         TomTatThongKe = $"Tổng SV hiển thị: {ketQuas.Count} | Diện cảnh báo học vụ: {soCanhBao}";
+    }
+
+    private void XoaThongKeHienTai()
+    {
+        DanhSachKetQua.Clear();
+        DanhSachThongKeMon.Clear();
+        TomTatThongKe = "Thống kê chưa được cập nhật do ngưỡng không hợp lệ.";
     }
 
     private static bool TryParseDecimal(string? text, out decimal value)

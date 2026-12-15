@@ -193,15 +193,18 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="Lớp:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <ComboBox Width="130" ItemsSource="{Binding DanhSachLopThongKe}" SelectedItem="{Binding LopThongKe}"/>
-                    <TextBlock Text="Ngưỡng GPA cảnh báo:" VerticalAlignment="Center" Margin="14,0,6,0"/>
-                    <TextBox Width="55" Text="{Binding NguongGpaCanhBao, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Ngưỡng TC nợ:" VerticalAlignment="Center" Margin="14,0,6,0"/>
-                    <TextBox Width="55" Text="{Binding NguongTinChiNoCanhBao, UpdateSourceTrigger=PropertyChanged}"/>
-                    <CheckBox Content="Chỉ hiện SV cảnh báo học vụ" IsChecked="{Binding ChiHienCanhBao}" VerticalAlignment="Center" Margin="14,0,0,0"/>
-                    <Button Content="Xuất báo cáo tổng hợp CSV" Padding="10,4" Margin="14,0,0,0" Click="BtnXuatTongHopCsv_Click"/>
+                <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                    <WrapPanel>
+                        <TextBlock Text="Lớp:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox Width="130" ItemsSource="{Binding DanhSachLopThongKe}" SelectedItem="{Binding LopThongKe}"/>
+                        <TextBlock Text="Ngưỡng GPA cảnh báo:" VerticalAlignment="Center" Margin="14,0,6,0"/>
+                        <TextBox Width="55" Text="{Binding NguongGpaCanhBao, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="Ngưỡng TC nợ:" VerticalAlignment="Center" Margin="14,0,6,0"/>
+                        <TextBox Width="55" Text="{Binding NguongTinChiNoCanhBao, UpdateSourceTrigger=PropertyChanged}"/>
+                        <CheckBox Content="Chỉ hiện SV cảnh báo học vụ" IsChecked="{Binding ChiHienCanhBao}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                        <Button Content="Xuất báo cáo tổng hợp CSV" Padding="10,4" Margin="14,0,0,0" Click="BtnXuatTongHopCsv_Click"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding LoiNguongThongKe}" Foreground="Firebrick" Margin="0,4,0,0"/>
                 </StackPanel>
 
                 <TextBlock Grid.Row="1" Text="{Binding TomTatThongKe}" FontWeight="SemiBold" Margin="0,0,0,8"/>

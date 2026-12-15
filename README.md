@@ -49,13 +49,17 @@ Trong tab **Sinh viên**, người dùng có thể:
 - **Thêm** sinh viên với mã SV, họ tên, lớp và ngày sinh tùy chọn.
 - **Sửa** thông tin hồ sơ; mã SV được giữ cố định để không làm thay đổi khóa liên kết với điểm.
 - **Xóa** sinh viên sau khi xác nhận. Vì điểm gắn với sinh viên, các điểm liên quan cũng bị xóa theo quan hệ cascade trong database.
-- **Nhập CSV** để thêm nhiều sinh viên. Các cột theo thứ tự: mã SV, họ tên, lớp, ngày sinh (không bắt buộc). Dấu phân cách được nhận dạng là dấu phẩy hoặc chấm phẩy; có thể có dòng tiêu đề. Mã trùng trong file, mã đã có trong database hoặc dòng sai định dạng sẽ được báo/bỏ qua theo kết quả nhập.
+- **Nhập CSV** để thêm nhiều sinh viên. Các cột theo thứ tự: mã SV, họ tên, lớp, ngày sinh (không bắt buộc). Dùng dấu phẩy hoặc chấm phẩy; trường có dấu phân cách, dấu ngoặc kép hoặc xuống dòng phải đặt trong dấu ngoặc kép theo quy tắc CSV (ngoặc kép bên trong được viết thành hai ngoặc kép). Dấu phân cách được chọn từ các dấu xuất hiện ngoài vùng ngoặc kép của bản ghi CSV đầu tiên. Ngày sinh chấp nhận `dd/MM/yyyy` hoặc `yyyy-MM-dd`, không phụ thuộc thiết lập vùng của Windows. Mã trùng trong file, mã đã có trong database hoặc dòng sai định dạng sẽ được báo/bỏ qua theo kết quả nhập.
 - **Tìm và lọc** theo một phần mã SV hoặc họ tên, theo lớp và theo khoảng GPA. Bảng hiển thị GPA hiện tính từ các điểm của sinh viên.
 - Chọn một sinh viên để xem bảng điểm chi tiết bên cạnh; bảng điểm có bộ lọc học kỳ, môn và trạng thái đạt/trượt.
 
 ### 3. Quản lý môn học
 
 Trong tab **Môn học**, người dùng có thể thêm, sửa tên/số tín chỉ và xóa môn học. Mã môn là khóa định danh; khi sửa, mã được giữ nguyên. Xóa môn học yêu cầu xác nhận và sẽ xóa các điểm thuộc môn đó theo quan hệ cascade.
+
+### Quy tắc học lại
+
+Mỗi lần học được lưu thành một bản ghi riêng theo học kỳ. GPA và tín chỉ được tính trên **tất cả các lần học đã lưu**: nếu sinh viên rớt rồi học lại đạt, điểm F cũ vẫn tham gia GPA và số tín chỉ nợ vẫn bao gồm tín chỉ của lần F; lần đạt cũng được tính như một lần học riêng. Đây là quy tắc nghiệp vụ hiện tại của ứng dụng, không phải quy tắc thay thế điểm cũ bằng điểm cao nhất hoặc điểm học lại.
 
 ### 4. Tạo dữ liệu mẫu
 
@@ -81,7 +85,7 @@ Khóa của một bộ điểm là **mã sinh viên + mã môn + học kỳ**. V
 
 ### 6. Nhật ký sửa điểm
 
-Bảng nhật ký hiển thị thời điểm chỉnh sửa, mã SV, mã môn, học kỳ, điểm trước/sau và lý do. Ô lọc cho phép tìm theo mã SV, mã môn hoặc nội dung lý do. Nhật ký chỉ ghi các lần thay đổi điểm đã tồn tại, không ghi lần nhập điểm đầu tiên hoặc thao tác lưu không làm đổi điểm.
+Bảng nhật ký hiển thị thời điểm chỉnh sửa, mã SV, mã môn, học kỳ, điểm trước/sau và lý do. Ô lọc cho phép tìm theo mã SV, mã môn hoặc nội dung lý do. Nhật ký chỉ ghi các lần thay đổi điểm đã tồn tại, không ghi lần nhập điểm đầu tiên hoặc thao tác lưu không làm đổi điểm. Bảng nhật ký không có khóa ngoại tới sinh viên/môn học và được giữ nguyên khi hồ sơ liên quan bị xóa; do đó mã SV hoặc mã môn trong lịch sử có thể không còn bản ghi tương ứng trong các bảng hiện tại. Đây là chủ ý để bảo toàn dấu vết kiểm toán.
 
 ### 7. Thống kê và báo cáo
 
@@ -100,15 +104,17 @@ Tab **Thống kê & Báo cáo** cung cấp:
 - **GPA thang 4 có trọng số tín chỉ** = tổng (điểm quy đổi thang 4 × số tín chỉ) / tổng số tín chỉ. Bảng GPA hiện tại tổng hợp các điểm đã lưu của sinh viên.
 - Điểm chữ F được tính là tín chỉ nợ; các mức khác được tính là tín chỉ đạt.
 - Xếp loại GPA: Xuất sắc (≥ 3.60), Giỏi (≥ 3.20), Khá (≥ 2.50), Trung bình (≥ 2.00), Yếu (≥ 1.00), dưới 1.00 là Kém.
-- Mặc định cảnh báo khi GPA dưới 2.0 hoặc tín chỉ nợ từ 8 trở lên. Người dùng có thể thay đổi các ngưỡng trong tab Thống kê.
+- Mặc định cảnh báo khi GPA dưới 2.0 hoặc tín chỉ nợ từ 8 trở lên. Người dùng có thể thay đổi các ngưỡng trong tab Thống kê. GPA không phải số trong khoảng 0–4 hoặc tín chỉ nợ không phải số nguyên không âm sẽ hiện thông báo lỗi và dừng cập nhật bảng thống kê, không âm thầm thay bằng giá trị mặc định.
 
 ## Cơ sở dữ liệu
 
-Mặc định ứng dụng kết nối tới SQL Server named instance `MSSQLSERVER01` trên máy local (`.\MSSQLSERVER01`), dùng Windows Authentication và database `quanlydiem`. Chuỗi kết nối có thể được ghi đè qua biến môi trường `QLD_SQLSERVER`:
+Ứng dụng mặc định kết nối SQL Server named instance `MSSQLSERVER01` trên máy local (`.\MSSQLSERVER01`), dùng Windows Authentication và database `quanlydiem`. Nếu tên instance/database trên máy bạn khác, đặt `QLD_SQLSERVER` **trước khi chạy app**. Ví dụ trong PowerShell:
 
 ```powershell
-$env:QLD_SQLSERVER = "Server=.\MSSQLSERVER01;Database=quanlydiem;Trusted_Connection=True;TrustServerCertificate=True;"
+$env:QLD_SQLSERVER = "Server=localhost\TEN_INSTANCE;Database=quanlydiem;Trusted_Connection=True;TrustServerCertificate=True;"
 ```
+
+Biến `$env:` chỉ có hiệu lực trong cửa sổ PowerShell hiện tại và các tiến trình được khởi chạy từ đó. Để chạy từ Visual Studio, đặt biến trong Windows **Environment Variables** rồi khởi động lại Visual Studio, hoặc mở solution/app từ cùng cửa sổ PowerShell đã đặt biến. Nếu instance đúng là `MSSQLSERVER01`, dùng `Server=.\MSSQLSERVER01` thay cho `Server=localhost\TEN_INSTANCE`.
 
 Các bảng nghiệp vụ chính:
 

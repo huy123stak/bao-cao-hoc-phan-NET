@@ -45,6 +45,25 @@ public class HocLucServiceTest
     }
 
     [Fact]
+    public void TinhKetQuaSinhVien_HocLaiVanTinhCaLanRotVaLanDat()
+    {
+        var sinhVien = new SinhVien { MaSV = "SV_RETAKE", HoTen = "Student Retake", Lop = "CNTT01" };
+        var mon = new MonHoc { MaMon = "M1", TenMon = "Mon hoc", SoTinChi = 3 };
+        var attempts = new List<(Diem Diem, MonHoc Mon)>
+        {
+            (new Diem { MaSV = sinhVien.MaSV, MaMon = mon.MaMon, HocKy = 1, DiemQuaTrinh = 2m, DiemThi = 2m }, mon),
+            (new Diem { MaSV = sinhVien.MaSV, MaMon = mon.MaMon, HocKy = 2, DiemQuaTrinh = 10m, DiemThi = 10m }, mon)
+        };
+
+        var result = HocLucService.TinhKetQuaSinhVien(sinhVien, attempts);
+
+        Assert.Equal(6, result.TongTinChi);
+        Assert.Equal(3, result.TinChiDat);
+        Assert.Equal(3, result.TinChiNo);
+        Assert.Equal(2m, result.Gpa);
+    }
+
+    [Fact]
     public void TinhKetQuaSinhVien_KhongCoDiem_KhongCanhBao()
     {
         var sv = new SinhVien { MaSV = "SV02", HoTen = "Tran Thi B", Lop = "CNTT01" };

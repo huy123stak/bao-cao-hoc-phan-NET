@@ -48,4 +48,89 @@ public class CsvImporterTest
             File.Delete(filePath);
         }
     }
+
+    [Fact]
+    public void ImportSinhVienCsv_DocTruongCoDauPhayVaNgoacKepVoiDauChamPhay()
+    {
+        var filePath = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(filePath,
+                "MaSV;HoTen;Lop;NgaySinh\r\nSV001;\"Nguyễn, Văn \"\"An\"\"\";CNTT01;31/12/2004");
+
+            var result = CsvImporter.ImportSinhVienCsv(filePath);
+
+            Assert.Empty(result.Errors);
+            var student = Assert.Single(result.SinhViens);
+            Assert.Equal("Nguyễn, Văn \"An\"", student.HoTen);
+            Assert.Equal(new DateTime(2004, 12, 31), student.NgaySinh);
+        }
+        finally
+        {
+            File.Delete(filePath);
+        }
+    }
+
+    [Fact]
+    public void ImportSinhVienCsv_KhongChonSemicolonTrongNoiDungHeaderLamDelimiter()
+    {
+        var filePath = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(filePath,
+                "MaSV,\"HoTen;Ten goi khac\",Lop,NgaySinh\nSV001,Nguyen Van A,CNTT01,2004-12-31");
+
+            var result = CsvImporter.ImportSinhVienCsv(filePath);
+
+            Assert.Empty(result.Errors);
+            var student = Assert.Single(result.SinhViens);
+            Assert.Equal("CNTT01", student.Lop);
+        }
+        finally
+        {
+            File.Delete(filePath);
+        }
+    }
+
+    [Fact]
+    public void ImportSinhVienCsv_DocTruongCoXuongDong()
+    {
+        var filePath = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(filePath,
+                "MaSV,HoTen,Lop,NgaySinh\nSV001,\"Nguyen Van\nA\",CNTT01,2004-12-31");
+
+            var result = CsvImporter.ImportSinhVienCsv(filePath);
+
+            Assert.Empty(result.Errors);
+            Assert.Equal("Nguyen Van\nA", Assert.Single(result.SinhViens).HoTen);
+        }
+        finally
+        {
+            File.Delete(filePath);
+        }
+    }
+
+    [Fact]
+    public void ImportSinhVienCsv_DocNgayKhongPhuThuocCultureMay()
+    {
+        var filePath = Path.GetTempFileName();
+        var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("en-US");
+            File.WriteAllText(filePath, "SV001,Student,CNTT01,03/04/2004");
+
+            var result = CsvImporter.ImportSinhVienCsv(filePath);
+
+            Assert.Empty(result.Errors);
+            Assert.Equal(new DateTime(2004, 4, 3), Assert.Single(result.SinhViens).NgaySinh);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = originalCulture;
+            File.Delete(filePath);
+        }
+    }
 }
