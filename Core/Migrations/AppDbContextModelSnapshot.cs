@@ -58,6 +58,65 @@ namespace Core.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Core.Models.LichSuSuaDiem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("DiemQuaTrinhCu")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)")
+                        .HasColumnName("diem_qua_trinh_cu");
+
+                    b.Property<decimal>("DiemQuaTrinhMoi")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)")
+                        .HasColumnName("diem_qua_trinh_moi");
+
+                    b.Property<decimal>("DiemThiCu")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)")
+                        .HasColumnName("diem_thi_cu");
+
+                    b.Property<decimal>("DiemThiMoi")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)")
+                        .HasColumnName("diem_thi_moi");
+
+                    b.Property<int>("HocKy")
+                        .HasColumnType("int")
+                        .HasColumnName("hoc_ky");
+
+                    b.Property<string>("LyDo")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("ly_do");
+
+                    b.Property<string>("MaMon")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("MaSV")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("ThoiGianSua")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("thoi_gian_sua");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaSV", "MaMon", "HocKy");
+
+                    b.ToTable("LichSuSuaDiem", (string)null);
+                });
+
             modelBuilder.Entity("Core.Models.MonHoc", b =>
                 {
                     b.Property<string>("MaMon")

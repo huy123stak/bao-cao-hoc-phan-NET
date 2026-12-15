@@ -35,7 +35,10 @@ public class DiemRepo : IDiemRepo
             .ToListAsync(ct);
     }
 
-    public async Task UpsertAsync(Diem diem, CancellationToken ct = default)
+    public Task UpsertAsync(Diem diem, CancellationToken ct = default) =>
+        UpsertWithAuditAsync(diem, lyDo: null, ct);
+
+    public async Task UpsertWithAuditAsync(Diem diem, string? lyDo = null, CancellationToken ct = default)
     {
         Validate(diem);
 
@@ -50,11 +53,42 @@ public class DiemRepo : IDiemRepo
             db.Diems.Add(diem);
         else
         {
+            var lichSu = TaoLichSuNeuThayDoi(existing, diem, lyDo);
+            if (lichSu is not null)
+                db.LichSuSuaDiems.Add(lichSu);
+
             existing.DiemQuaTrinh = diem.DiemQuaTrinh;
             existing.DiemThi = diem.DiemThi;
         }
 
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Tạo bản ghi nhật ký nếu điểm quá trình hoặc điểm thi thực sự thay đổi.</summary>
+    public static LichSuSuaDiem? TaoLichSuNeuThayDoi(Diem cu, Diem moi, string? lyDo = null, DateTime? thoiGianSua = null)
+    {
+        ArgumentNullException.ThrowIfNull(cu);
+        ArgumentNullException.ThrowIfNull(moi);
+
+        if (cu.DiemQuaTrinh == moi.DiemQuaTrinh && cu.DiemThi == moi.DiemThi)
+            return null;
+
+        var lyDoChuan = string.IsNullOrWhiteSpace(lyDo) ? "Cập nhật điểm" : lyDo.Trim();
+        if (lyDoChuan.Length > 250)
+            lyDoChuan = lyDoChuan[..250];
+
+        return new LichSuSuaDiem
+        {
+            MaSV = cu.MaSV,
+            MaMon = cu.MaMon,
+            HocKy = cu.HocKy,
+            DiemQuaTrinhCu = cu.DiemQuaTrinh,
+            DiemThiCu = cu.DiemThi,
+            DiemQuaTrinhMoi = moi.DiemQuaTrinh,
+            DiemThiMoi = moi.DiemThi,
+            ThoiGianSua = thoiGianSua ?? DateTime.Now,
+            LyDo = lyDoChuan
+        };
     }
 
     public async Task DeleteAsync(string maSV, string maMon, int hocKy, CancellationToken ct = default)
