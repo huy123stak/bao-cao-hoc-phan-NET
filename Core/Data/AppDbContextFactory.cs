@@ -10,8 +10,25 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     public AppDbContext CreateDbContext(string[] args) => Create(DbConfig.ConnectionString);
 
-    public static AppDbContext Create(string connectionString) =>
-        new(new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer(connectionString)
-            .Options);
+    public static AppDbContext Create(string connectionString)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
+
+        bool isSqlServer =
+            DbConfig.Provider == "sqlserver" ||
+            connectionString.Contains("Trusted_Connection", StringComparison.OrdinalIgnoreCase) ||
+            connectionString.Contains("TrustServerCertificate", StringComparison.OrdinalIgnoreCase) ||
+            connectionString.Contains("\\", StringComparison.OrdinalIgnoreCase);
+
+        if (isSqlServer)
+        {
+            optionsBuilder.UseSqlServer(connectionString);
+        }
+        else
+        {
+            optionsBuilder.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+        }
+
+        return new AppDbContext(optionsBuilder.Options);
+    }
 }
