@@ -33,6 +33,17 @@ public class SinhVienRepo : ISinhVienRepo
         await db.SaveChangesAsync(ct);
     }
 
+    public async Task AddRangeAsync(IEnumerable<SinhVien> sinhViens, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(sinhViens);
+        var list = sinhViens.ToList();
+        if (list.Count == 0) return;
+
+        await using var db = AppDbContextFactory.Create(_connectionString);
+        await db.SinhViens.AddRangeAsync(list, ct);
+        await db.SaveChangesAsync(ct);
+    }
+
     public async Task UpdateAsync(SinhVien sv, CancellationToken ct = default)
     {
         await using var db = AppDbContextFactory.Create(_connectionString);
