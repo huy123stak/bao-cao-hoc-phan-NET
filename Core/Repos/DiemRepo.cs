@@ -82,12 +82,13 @@ public class DiemRepo : IDiemRepo
         if (lyDoChuan.Length > 250)
             lyDoChuan = lyDoChuan[..250];
 
-        var nguoiSuaChuan = nguoiSua ?? $"{Environment.UserDomainName}\\{Environment.UserName}";
-        if (string.IsNullOrWhiteSpace(nguoiSuaChuan))
+        var nguoiSuaChuan = string.IsNullOrWhiteSpace(nguoiSua)
+            ? $"{Environment.UserDomainName}\\{Environment.UserName}".Trim('\\')
+            : nguoiSua.Trim();
+        if (nguoiSuaChuan.Length == 0)
             throw new InvalidOperationException("Không xác định được tài khoản Windows đang sửa điểm.");
-        nguoiSuaChuan = nguoiSuaChuan.Trim();
         if (nguoiSuaChuan.Length > 256)
-            throw new ArgumentOutOfRangeException(nameof(nguoiSua), "Tên người sửa không được vượt quá 256 ký tự.");
+            nguoiSuaChuan = nguoiSuaChuan[..256];
 
         return new LichSuSuaDiem
         {

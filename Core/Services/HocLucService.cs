@@ -36,17 +36,15 @@ public static class HocLucService
 
         var list = dsDiem.ToList();
         var gpa = GpaCalculator.TinhGPA(list);
-        var lanHocMoiNhatTheoMon = list
+        var ketQuaGanNhatTheoMon = list
             .GroupBy(x => x.Diem.MaMon.Trim(), StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.OrderByDescending(x => x.Diem.HocKy).First())
+            .Select(nhom => nhom.MaxBy(x => x.Diem.HocKy)!)
             .ToList();
-        var tongTinChi = lanHocMoiNhatTheoMon.Sum(x => x.Mon.SoTinChi);
-        var tinChiNo = lanHocMoiNhatTheoMon
+        var tongTinChi = ketQuaGanNhatTheoMon.Sum(x => x.Mon.SoTinChi);
+        var tinChiNo = ketQuaGanNhatTheoMon
             .Where(x => x.Diem.DiemChu == "F")
             .Sum(x => x.Mon.SoTinChi);
-        var tinChiDat = lanHocMoiNhatTheoMon
-            .Where(x => x.Diem.DiemChu != "F")
-            .Sum(x => x.Mon.SoTinChi);
+        var tinChiDat = tongTinChi - tinChiNo;
         var xepLoai = tongTinChi == 0 ? "Chưa có điểm" : XepLoai(gpa);
 
         var lyDo = new List<string>();

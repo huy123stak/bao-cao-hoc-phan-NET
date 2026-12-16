@@ -64,7 +64,7 @@ public class HocLucServiceTest
     }
 
     [Fact]
-    public void TinhKetQuaSinhVien_HocLaiLanGanNhatVanRot_TinhTinChiNoMotLan()
+    public void TinhKetQuaSinhVien_HocLaiRotGanNhatVanTinhNoTinChi()
     {
         var sinhVien = new SinhVien { MaSV = "SV_RETAKE", HoTen = "Student Retake", Lop = "CNTT01" };
         var mon = new MonHoc { MaMon = "M1", TenMon = "Mon hoc", SoTinChi = 3 };

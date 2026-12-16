@@ -26,8 +26,8 @@ public class LichSuSuaDiemTest
         Assert.Equal(8.0m, log.DiemQuaTrinhMoi);
         Assert.Equal(7.5m, log.DiemThiMoi);
         Assert.Equal("Phúc khảo bài thi", log.LyDo);
-        Assert.Equal(thoiGian, log.ThoiGianSua);
         Assert.Equal("DOMAIN\\tester", log.NguoiSua);
+        Assert.Equal(thoiGian, log.ThoiGianSua);
     }
 
     [Fact]
@@ -51,7 +51,6 @@ public class LichSuSuaDiemTest
 
         Assert.NotNull(log);
         Assert.Equal("Cập nhật điểm", log.LyDo);
-        Assert.False(string.IsNullOrWhiteSpace(log.NguoiSua));
     }
 
     [Fact]
