@@ -442,6 +442,7 @@ public partial class MainViewModel : ObservableObject
             if (key.Length == 0 ||
                 item.MaSV.Contains(key, StringComparison.OrdinalIgnoreCase) ||
                 item.MaMon.Contains(key, StringComparison.OrdinalIgnoreCase) ||
+                item.NguoiSua.Contains(key, StringComparison.OrdinalIgnoreCase) ||
                 item.LyDo.Contains(key, StringComparison.OrdinalIgnoreCase))
             {
                 DanhSachLichSu.Add(item);

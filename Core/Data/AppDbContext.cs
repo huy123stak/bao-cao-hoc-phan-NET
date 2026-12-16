@@ -70,6 +70,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.DiemQuaTrinhMoi).HasColumnName("diem_qua_trinh_moi").HasPrecision(4, 2);
             e.Property(x => x.DiemThiMoi).HasColumnName("diem_thi_moi").HasPrecision(4, 2);
             e.Property(x => x.ThoiGianSua).HasColumnName("thoi_gian_sua");
+            e.Property(x => x.NguoiSua).HasColumnName("nguoi_sua").HasMaxLength(256).IsRequired();
             e.Property(x => x.LyDo).HasColumnName("ly_do").HasMaxLength(250).IsRequired();
             e.HasIndex(x => new { x.MaSV, x.MaMon, x.HocKy });
         });

@@ -59,7 +59,7 @@ Trong tab **Môn học**, người dùng có thể thêm, sửa tên/số tín c
 
 ### Quy tắc học lại
 
-Mỗi lần học được lưu thành một bản ghi riêng theo học kỳ. GPA và tín chỉ được tính trên **tất cả các lần học đã lưu**: nếu sinh viên rớt rồi học lại đạt, điểm F cũ vẫn tham gia GPA và số tín chỉ nợ vẫn bao gồm tín chỉ của lần F; lần đạt cũng được tính như một lần học riêng. Đây là quy tắc nghiệp vụ hiện tại của ứng dụng, không phải quy tắc thay thế điểm cũ bằng điểm cao nhất hoặc điểm học lại.
+Mỗi lần học được lưu thành một bản ghi riêng theo học kỳ. **GPA** tính trên tất cả các lần học đã lưu, nên điểm F cũ vẫn ảnh hưởng GPA sau khi học lại. **Tổng tín chỉ hiện tại, tín chỉ đạt và tín chỉ nợ** chỉ xét lần học có học kỳ mới nhất của mỗi môn: nếu lần mới nhất đạt thì môn không còn bị tính nợ; nếu lần mới nhất vẫn F thì tín chỉ môn đó được tính nợ đúng một lần. Đây là cách tính tín chỉ hiện tại; thống kê lượt học theo môn vẫn tính từng lần học.
 
 ### 4. Tạo dữ liệu mẫu
 
@@ -79,13 +79,13 @@ Trong tab **Điểm & Nhật ký sửa điểm**:
 2. Chọn môn học và nhập học kỳ.
 3. Nhập điểm quá trình và điểm thi trong khoảng 0–10. Nếu đã có điểm cho đúng sinh viên, môn và học kỳ, biểu mẫu nạp điểm hiện tại; nếu chưa có thì tạo bộ điểm mới.
 4. Nhập lý do khi sửa (nếu để trống, nhật ký dùng lý do mặc định **Cập nhật điểm**) rồi bấm **Lưu điểm**.
-5. Khi tạo điểm mới, hệ thống chỉ lưu điểm. Khi cập nhật điểm đã có, hệ thống tạo bản ghi nhật ký gồm điểm cũ, điểm mới, sinh viên, môn, học kỳ, thời gian và lý do — nhưng chỉ khi giá trị điểm thực sự thay đổi.
+5. Khi tạo điểm mới, hệ thống chỉ lưu điểm. Khi cập nhật điểm đã có, hệ thống tạo bản ghi nhật ký gồm điểm cũ, điểm mới, sinh viên, môn, học kỳ, thời gian, lý do và tài khoản Windows đang chạy ứng dụng — nhưng chỉ khi giá trị điểm thực sự thay đổi.
 
 Khóa của một bộ điểm là **mã sinh viên + mã môn + học kỳ**. Vì vậy mỗi sinh viên chỉ có một bộ điểm cho cùng một môn trong cùng một học kỳ; bộ điểm đó được cập nhật khi nhập lại.
 
 ### 6. Nhật ký sửa điểm
 
-Bảng nhật ký hiển thị thời điểm chỉnh sửa, mã SV, mã môn, học kỳ, điểm trước/sau và lý do. Ô lọc cho phép tìm theo mã SV, mã môn hoặc nội dung lý do. Nhật ký chỉ ghi các lần thay đổi điểm đã tồn tại, không ghi lần nhập điểm đầu tiên hoặc thao tác lưu không làm đổi điểm. Bảng nhật ký không có khóa ngoại tới sinh viên/môn học và được giữ nguyên khi hồ sơ liên quan bị xóa; do đó mã SV hoặc mã môn trong lịch sử có thể không còn bản ghi tương ứng trong các bảng hiện tại. Đây là chủ ý để bảo toàn dấu vết kiểm toán.
+Bảng nhật ký hiển thị thời điểm chỉnh sửa, mã SV, mã môn, học kỳ, điểm trước/sau, người sửa và lý do. Người sửa được lấy từ tài khoản Windows đang chạy ứng dụng (`DOMAIN\username`); ứng dụng hiện chưa có đăng nhập riêng nên đây là tài khoản máy tính, không phải xác thực danh tính trong ứng dụng. Ô lọc cho phép tìm theo mã SV, mã môn, người sửa hoặc nội dung lý do. Nhật ký chỉ ghi các lần thay đổi điểm đã tồn tại, không ghi lần nhập điểm đầu tiên hoặc thao tác lưu không làm đổi điểm. Bản ghi nhật ký cũ trước khi bổ sung cột người sửa được gán nhãn “Không xác định (bản ghi cũ)”. Bảng nhật ký không có khóa ngoại tới sinh viên/môn học và được giữ nguyên khi hồ sơ liên quan bị xóa; do đó mã SV hoặc mã môn trong lịch sử có thể không còn bản ghi tương ứng trong các bảng hiện tại. Đây là chủ ý để bảo toàn dấu vết kiểm toán.
 
 ### 7. Thống kê và báo cáo
 
@@ -101,8 +101,8 @@ Tab **Thống kê & Báo cáo** cung cấp:
 
 - **Điểm tổng kết** = điểm quá trình × 40% + điểm thi × 60%, làm tròn 2 chữ số thập phân.
 - **Điểm chữ**: A+ (từ 9.0), A (8.5–dưới 9.0), B+ (8.0–dưới 8.5), B (7.0–dưới 8.0), C+ (6.5–dưới 7.0), C (5.5–dưới 6.5), D+ (5.0–dưới 5.5), D (4.0–dưới 5.0), F (dưới 4.0).
-- **GPA thang 4 có trọng số tín chỉ** = tổng (điểm quy đổi thang 4 × số tín chỉ) / tổng số tín chỉ. Bảng GPA hiện tại tổng hợp các điểm đã lưu của sinh viên.
-- Điểm chữ F được tính là tín chỉ nợ; các mức khác được tính là tín chỉ đạt.
+- **GPA thang 4 có trọng số tín chỉ** = tổng (điểm quy đổi thang 4 × số tín chỉ) / tổng số tín chỉ. GPA tổng hợp tất cả các lần học đã lưu của sinh viên.
+- Tín chỉ hiện tại xét lần học mới nhất theo học kỳ của từng môn; điểm F mới nhất được tính là tín chỉ nợ, các mức khác là tín chỉ đạt. Thống kê lượt học môn vẫn giữ từng bản ghi/lần học.
 - Xếp loại GPA: Xuất sắc (≥ 3.60), Giỏi (≥ 3.20), Khá (≥ 2.50), Trung bình (≥ 2.00), Yếu (≥ 1.00), dưới 1.00 là Kém.
 - Mặc định cảnh báo khi GPA dưới 2.0 hoặc tín chỉ nợ từ 8 trở lên. Người dùng có thể thay đổi các ngưỡng trong tab Thống kê. GPA không phải số trong khoảng 0–4 hoặc tín chỉ nợ không phải số nguyên không âm sẽ hiện thông báo lỗi và dừng cập nhật bảng thống kê, không âm thầm thay bằng giá trị mặc định.
 

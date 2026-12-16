@@ -15,7 +15,7 @@ public class LichSuSuaDiemTest
         var moi = new Diem { MaSV = "SV01", MaMon = "NET1", HocKy = 1, DiemQuaTrinh = 8.0m, DiemThi = 7.5m };
         var thoiGian = new DateTime(2026, 12, 15, 11, 30, 0);
 
-        var log = DiemRepo.TaoLichSuNeuThayDoi(cu, moi, "  Phúc khảo bài thi  ", thoiGian);
+        var log = DiemRepo.TaoLichSuNeuThayDoi(cu, moi, "  Phúc khảo bài thi  ", thoiGian, "DOMAIN\\tester");
 
         Assert.NotNull(log);
         Assert.Equal("SV01", log.MaSV);
@@ -27,6 +27,7 @@ public class LichSuSuaDiemTest
         Assert.Equal(7.5m, log.DiemThiMoi);
         Assert.Equal("Phúc khảo bài thi", log.LyDo);
         Assert.Equal(thoiGian, log.ThoiGianSua);
+        Assert.Equal("DOMAIN\\tester", log.NguoiSua);
     }
 
     [Fact]
@@ -50,6 +51,7 @@ public class LichSuSuaDiemTest
 
         Assert.NotNull(log);
         Assert.Equal("Cập nhật điểm", log.LyDo);
+        Assert.False(string.IsNullOrWhiteSpace(log.NguoiSua));
     }
 
     [Fact]

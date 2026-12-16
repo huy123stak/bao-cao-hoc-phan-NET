@@ -57,8 +57,27 @@ public class HocLucServiceTest
 
         var result = HocLucService.TinhKetQuaSinhVien(sinhVien, attempts);
 
-        Assert.Equal(6, result.TongTinChi);
+        Assert.Equal(3, result.TongTinChi);
         Assert.Equal(3, result.TinChiDat);
+        Assert.Equal(0, result.TinChiNo);
+        Assert.Equal(2m, result.Gpa);
+    }
+
+    [Fact]
+    public void TinhKetQuaSinhVien_HocLaiLanGanNhatVanRot_TinhTinChiNoMotLan()
+    {
+        var sinhVien = new SinhVien { MaSV = "SV_RETAKE", HoTen = "Student Retake", Lop = "CNTT01" };
+        var mon = new MonHoc { MaMon = "M1", TenMon = "Mon hoc", SoTinChi = 3 };
+        var attempts = new List<(Diem Diem, MonHoc Mon)>
+        {
+            (new Diem { MaSV = sinhVien.MaSV, MaMon = mon.MaMon, HocKy = 1, DiemQuaTrinh = 10m, DiemThi = 10m }, mon),
+            (new Diem { MaSV = sinhVien.MaSV, MaMon = mon.MaMon, HocKy = 2, DiemQuaTrinh = 2m, DiemThi = 2m }, mon)
+        };
+
+        var result = HocLucService.TinhKetQuaSinhVien(sinhVien, attempts);
+
+        Assert.Equal(3, result.TongTinChi);
+        Assert.Equal(0, result.TinChiDat);
         Assert.Equal(3, result.TinChiNo);
         Assert.Equal(2m, result.Gpa);
     }

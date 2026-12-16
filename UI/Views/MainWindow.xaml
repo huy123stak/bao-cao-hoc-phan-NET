@@ -163,7 +163,7 @@
                 </GroupBox>
 
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="Lọc nhật ký (Mã SV / Mã môn / Lý do):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="Lọc nhật ký (Mã SV / Mã môn / Người sửa / Lý do):" VerticalAlignment="Center" Margin="0,0,6,0"/>
                     <TextBox Width="260" Text="{Binding TuKhoaLichSu, UpdateSourceTrigger=PropertyChanged}"/>
                 </StackPanel>
 
@@ -177,6 +177,7 @@
                         <DataGridTextColumn Header="QT mới" Binding="{Binding DiemQuaTrinhMoi, StringFormat=0.00}" Width="65"/>
                         <DataGridTextColumn Header="Thi cũ" Binding="{Binding DiemThiCu, StringFormat=0.00}" Width="65"/>
                         <DataGridTextColumn Header="Thi mới" Binding="{Binding DiemThiMoi, StringFormat=0.00}" Width="65"/>
+                        <DataGridTextColumn Header="Người sửa" Binding="{Binding NguoiSua}" Width="150"/>
                         <DataGridTextColumn Header="Lý do sửa" Binding="{Binding LyDo}" Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>

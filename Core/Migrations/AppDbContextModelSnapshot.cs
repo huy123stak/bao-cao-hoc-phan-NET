@@ -106,6 +106,12 @@ namespace Core.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("NguoiSua")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("nguoi_sua");
+
                     b.Property<DateTime>("ThoiGianSua")
                         .HasColumnType("datetime2")
                         .HasColumnName("thoi_gian_sua");

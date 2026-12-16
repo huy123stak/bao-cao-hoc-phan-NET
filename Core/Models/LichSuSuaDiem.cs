@@ -12,5 +12,6 @@ public class LichSuSuaDiem
     public decimal DiemQuaTrinhMoi { get; set; }
     public decimal DiemThiMoi { get; set; }
     public DateTime ThoiGianSua { get; set; }
+    public string NguoiSua { get; set; } = string.Empty;
     public string LyDo { get; set; } = string.Empty;
 }
